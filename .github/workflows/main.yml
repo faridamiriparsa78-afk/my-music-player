@@ -29,6 +29,11 @@ jobs:
         run: |
           unzip -o "MyMusicPlayer-Android-Project(1) (2).zip" -d source
 
+      - name: Set Java and Kotlin target to 17
+        run: |
+          sed -i 's/JVM_1_8/JVM_17/g' source/MyMusicPlayer-Android/app/build.gradle.kts
+          sed -i 's/JavaVersion.VERSION_1_8/JavaVersion.VERSION_17/g' source/MyMusicPlayer-Android/app/build.gradle.kts
+
       - name: Build APK
         run: |
           gradle -p source/MyMusicPlayer-Android assembleDebug
@@ -38,4 +43,3 @@ jobs:
         with:
           name: My-Music-Player-APK
           path: source/MyMusicPlayer-Android/app/build/outputs/apk/debug/app-debug.apk
-          
