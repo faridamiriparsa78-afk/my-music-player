@@ -1,4 +1,5 @@
 
+
 name: Build My Music Player APK
 
 on:
@@ -29,27 +30,27 @@ jobs:
         run: |
           unzip -o "MyMusicPlayer-Android-Project(1) (2).zip" -d source
 
-      - name: Fix Java and Kotlin compatibility
+      - name: Set Android Java and Kotlin targets to 17
         run: |
-          FILE="source/MyMusicPlayer-Android/app/build.gradle.kts"
-          cat >> "$FILE" <<'EOF'
-
-          import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-          EOF
-          sed -i '/import org.jetbrains.kotlin.gradle.dsl.JvmTarget/d' "$FILE"
-          cat >> "$FILE" <<'EOF'
-
-          tasks.withType<JavaCompile>().configureEach {
-              sourceCompatibility = "17"
-              targetCompatibility = "17"
-          }
-
-          tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-              compilerOptions {
-                  jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("source/MyMusicPlayer-Android/app/build.gradle.kts")
+          s = p.read_text()
+          s = s.replace(
+              "android {\n",
+              """android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
               }
-          }
-          EOF
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          """,
+              1
+          )
+          p.write_text(s)
+          PY
 
       - name: Build APK
         run: |
